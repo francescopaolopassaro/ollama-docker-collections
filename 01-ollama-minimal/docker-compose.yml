@@ -1,0 +1,31 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    tty: true
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      # Permette connessioni da estensioni browser o app esterne
+      - OLLAMA_ORIGINS=*
+      - OLLAMA_HOST=0.0.0.0
+      # Ottimizzazione per sola CPU
+      - OLLAMA_LLM_LIBRARY=cpu
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=1
+      - OLLAMA_CONTEXT_LENGTH=2048
+      - OMP_NUM_THREADS=4 # Regola in base ai core del tuo PC
+    entrypoint: >
+      sh -c "
+        echo '--- Avvio Ollama (CPU Mode) ---' &&
+        ollama serve &
+        sleep 5 &&
+        echo '--- Scaricamento Gemma 2 2B ---' &&
+        ollama pull gemma2:2b || true &&
+        echo '--- Ollama pronto su porta 11434 ---' &&
+        wait
+      "
+    volumes:
+      - ./ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
