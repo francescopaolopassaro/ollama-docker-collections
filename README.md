@@ -22,7 +22,43 @@ A collection of ready-to-use Docker Compose configurations to deploy Local AI en
    cd local-ai-stacks/01-ollama-minimal
 Launch the container:Bashdocker-compose up -d
 Verify the model (Italian optimized):Bashdocker exec -it ollama ollama run gemma2:2b "Ciao, come puoi aiutarmi oggi?"
-🛠️ Performance Tuning for CPUTo ensure smooth generation on systems without a GPU, we use the following optimizations in our docker-compose files:VariableDescriptionRecommended ValueOLLAMA_LLM_LIBRARYForces CPU executioncpuOMP_NUM_THREADSSets parallel processing threads4 to 8 (Matches physical cores)OLLAMA_CONTEXT_LENGTHLimits memory usage for long chats2048🤖 Recommended ModelsModel NameTagMemory Req.Best Use CaseGemma 2 2Bgemma2:2b~2GBFast, lightweight Italian chat.Qwen 2.5 3Bqwen2.5:3b~3GBHigh reasoning, great multilingual.Qwen2-VL 7Bqwen2-vl~8GBImage analysis and vision tasks.📝 PrerequisitesDocker Desktop installed.WSL2 (for Windows users) with at least 8GB RAM allocated.🤝 ContributingFeel free to open an issue or submit a pull request if you have a specific stack for NVIDIA GPUs or Mac M-series chips!Maintained by [Your Name/Username]
+🛠️ Performance Tuning for CPUTo ensure smooth generation on systems without a GPU, we use the following optimizations in our docker-compose 
+Variable
+
+Recommended Value
+
+Impact
+
+OLLAMA_LLM_LIBRARY
+
+cpu
+
+Critical: Forces Ollama to bypass GPU detection and use CPU-optimized instructions (AVX/AVX2/AVX512).
+
+OMP_NUM_THREADS
+
+Physical Cores
+
+Sets the number of threads for OpenMP. Match this to your physical CPU cores (not logical threads) for best stability.
+
+OLLAMA_NUM_PARALLEL
+
+1
+
+Prevents the system from trying to process multiple requests at once, which would saturate your RAM and CPU.
+
+OLLAMA_MAX_LOADED_MODELS
+
+1
+
+Ensures only one model is in memory at a time. Essential for systems with < 16GB RAM.
+
+OLLAMA_CONTEXT_LENGTH
+
+2048
+
+Reduces the memory “footprint” of the chat history. Higher values (e.g., 8192) significantly slow down CPU inference.
+
 ---
 
 ### 3. Folder Setup Tip
